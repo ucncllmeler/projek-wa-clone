@@ -1,0 +1,692 @@
+*{
+    padding: 0;
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Color Variables for Light Mode */
+:root {
+    --primary-green: #25D366;
+    --header-bg: #6eef99;
+    --chat-bubble-outgoing: #DCF8C6;
+    --chat-bubble-incoming: #FFFFFF;
+    --chat-bg: #ECE5DD;
+    --text-primary: #3B4A54;
+    --text-secondary: #8696A0;
+    --sidebar-bg: #FFFFFF;
+    --sidebar-header: #FFFFFF;
+    --input-bg: #F0F0F0;
+    --modal-bg: #FFFFFF;
+    --border-color: #E0E0E0;
+    --container-bg: #FFFFFF;
+}
+
+/* Dark Mode Colors */
+body.dark-mode {
+    --primary-green: #202C33;
+    --header-bg: #202C33;
+    --chat-bubble-outgoing: #202C33;
+    --chat-bubble-incoming: #202C33;
+    --chat-bg: #111B21;
+    --text-primary: #E9EDEF;
+    --text-secondary: #8696A0;
+    --sidebar-bg: #111B21;
+    --sidebar-header: #111B21;
+    --input-bg: #2A3F47;
+    --modal-bg: #202C33;
+    --border-color: #404040;
+    --container-bg: #111B21;
+}
+
+.app-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+}
+.app-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-6px);
+}
+.utama{
+    width: 100%;
+    height: 100vh;
+    background-color: var(--chat-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+.bungkus{
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.utama-kiri{
+    width: 31%;
+    height: 90vh;
+    background-color: var(--sidebar-bg);
+}
+.utama-kanan{
+    width: 69%;
+    height: 90vh;
+}
+.vl{
+    width: 0.2%;
+    height: 90vh;
+    background-color: #a2a2a2;
+}
+.kiri-atas{
+    width: 100%;
+    height: 8vh;
+    background-color: var(--header-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.bungkus-atas{
+    width: 95%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.atas-img{
+    width: 30%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+}
+.atas-img p{
+    margin-left: 5px;
+    color: var(--text-primary);
+}
+.atas-img img{
+    width: 35%;
+    border-radius: 50px;
+}
+.atas-icon{
+    width: 40%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.atas-icon img{
+    width: 12%;
+    filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(7500%) hue-rotate(359deg) brightness(98%) contrast(108%);
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+.cari-img img,
+.kanan-cari img,
+.pesan-kiri img,
+.pesan-kanan img,
+.emot {
+    cursor: pointer;
+}
+.atas-icon img:hover,
+.cari-img img:hover,
+.kanan-cari img:hover,
+.pesan-kiri img:hover,
+.pesan-kanan img:hover,
+.emot:hover {
+    transform: scale(1.05);
+    filter: brightness(1.2) invert(100%) sepia(0%) saturate(7500%) hue-rotate(359deg) brightness(98%) contrast(108%);
+}
+.cari{
+    width: 100%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.bungkus-cari{
+    width: 95%;
+    height: 4vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.cari-bungkus{
+    width: 88%;
+    height: 4vh;
+    background-color: var(--input-bg);
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.cari-kiri{
+    width: 15%;
+    height: 4vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.cari-input{
+    width: 85%;
+    height: 4vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+::placeholder{
+    color: var(--text-secondary);
+}
+.cari-input input{
+    width: 100%;
+    height: 4vh;
+    background: transparent;
+    border: 0px;
+    color: var(--text-primary);
+    font-size: 20px;
+    outline: none;
+}
+.cari-kiri img{
+    width: 30%;
+    filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(7500%) hue-rotate(359deg) brightness(98%) contrast(108%);
+}
+.cari-img{
+    width: 10%;
+    height: 4vh;
+    display: flex;
+    align-items: center;
+    justify-content: center     ;
+}
+.cari-img img{
+    width: 50%;
+    filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(7500%) hue-rotate(359deg) brightness(98%) contrast(108%);
+}
+.bungkus-chat{
+    width: 100%;
+    height: 76vh;
+    overflow: scroll;
+}
+.bungkus-chat::-webkit-scrollbar{
+    display: none;
+}
+.kotak-chat{
+    width: 100%;
+    height: 8vh;
+    background-color: var(--sidebar-header);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.kotak-chat1{
+    width: 100%;
+    height: 8vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.kotak-chat.active,
+.kotak-chat1.active {
+    background-color: var(--primary-green);
+}
+.chat-utama{
+    width: 95%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.chat-img{
+    width: 11%;
+    height: 6vh;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 50px;
+}
+.chat-img img{
+    width: 150%;
+}
+.chat-tengah{
+    width: 60%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+}
+.chat-tengah h3,p{
+    color: var(--text-primary);
+}
+.chat-waktu{
+    width: 20%;
+    height: 6vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.bungkus-kanan{
+    width: 100%;
+    height: 8vh;
+    background-color: var(--header-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.kanan-utama{
+    width: 98%;
+    height: 6vh;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.kanan-img{
+    width: 20%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+.kanan-img h3{
+    color: var(--text-primary);
+}
+.img-img{
+    width: 23%;
+    height: 6vh;
+    overflow: hidden;
+    border-radius: 50px;
+}
+.img-img img{
+    width: 120%;
+}
+.kanan-cari{
+    width: 8%;
+    height: 6vh;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(7500%) hue-rotate(359deg) brightness(98%) contrast(108%);
+}
+.kanan-cari img{
+    width: 25%;
+}
+.utama-cakap{
+    width: 100%;
+    height: 82vh;
+    background-color: var(--chat-bg);
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s ease;
+}
+.chat-history{
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.chat-history::-webkit-scrollbar{
+    display: none;
+}
+.date-header{
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 16px 0;
+    position: relative;
+}
+.date-header::before{
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--border-color);
+    z-index: -1;
+}
+.date-header span{
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+.chat-bubble{
+    max-width: 80%;
+    padding: 12px 14px;
+    border-radius: 20px;
+    background: var(--chat-bubble-incoming);
+    color: var(--text-primary);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    word-break: break-word;
+}
+.chat-bubble.outgoing{
+    align-self: flex-end;
+    background: var(--chat-bubble-outgoing);
+    color: var(--text-primary);
+}
+.chat-bubble:not(.outgoing){
+    max-width: 60%;
+    align-self: flex-start;
+}
+.chat-bubble.typing{
+    max-width: 50%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-style: italic;
+}
+.chat-bubble .time{
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.8;
+    margin-top: 6px;
+    text-align: right;
+}
+.bungkus-pesan{
+    width: 100%;
+    height: 8vh;
+    background-color: var(--header-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.pesan-utama{
+    width: 98%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.pesan-kiri{
+    width: 5%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pesan-kiri img{
+    width: 50%;
+    filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(7500%) hue-rotate(359deg) brightness(98%) contrast(108%);
+}
+.pesan-tengah{
+    width: 90%;
+    height: 6vh;
+    background-color: var(--input-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+.pesan-input{
+    width: 98%;
+    height: 4vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.emot{
+    width: 5%;
+    height: 4vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.emot p{
+    font-size: 22px;
+}
+.input-bawah{
+    width: 95%;
+    height: 4vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.input-bawah input{
+    width: 100%;
+    height: 4vh;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 18px;
+    color: var(--text-primary);
+}
+.pesan-kanan{
+    width: 5%;
+    height: 6vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pesan-kanan img{
+    width: 50%;
+    filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(7500%) hue-rotate(359deg) brightness(98%) contrast(108%);
+}
+.isi-chat-utama{
+    width: 100%;
+    height: 73.8vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: 40px;
+}
+
+/* Responsive untuk iPhone SE dan layar kecil */
+@media (max-width: 768px) {
+    .bungkus {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .utama-kiri {
+        width: 100%;
+        height: 50vh;
+        order: 2;
+    }
+
+    .vl {
+        display: none;
+    }
+
+    .utama-kanan {
+        width: 100%;
+        height: 50vh;
+        order: 1;
+    }
+
+    .bungkus-chat {
+        height: 42vh;
+    }
+
+    .utama-cakap {
+        height: 42vh;
+    }
+
+    .chat-history {
+        height: 34vh;
+    }
+
+    .isi-chat-utama {
+        height: 34vh;
+        font-size: 24px;
+    }
+
+    .bungkus-pesan {
+        height: 8vh;
+    }
+
+    .kiri-atas, .bungkus-kanan {
+        height: 6vh;
+    }
+
+    .bungkus-atas, .kanan-utama {
+        height: 4vh;
+    }
+
+    .atas-img, .atas-icon, .kanan-img, .kanan-cari {
+        height: 4vh;
+    }
+
+    .cari {
+        height: 5vh;
+    }
+
+    .bungkus-cari {
+        height: 3vh;
+    }
+
+    .cari-bungkus {
+        height: 3vh;
+    }
+
+    .cari-kiri, .cari-input, .cari-img {
+        height: 3vh;
+    }
+
+    .cari-input input {
+        font-size: 16px;
+        height: 3vh;
+    }
+
+    .kotak-chat, .kotak-chat1 {
+        height: 6vh;
+    }
+
+    .chat-utama {
+        height: 4vh;
+    }
+
+    .chat-img, .chat-tengah, .chat-waktu {
+        height: 4vh;
+    }
+
+    .pesan-utama {
+        height: 4vh;
+    }
+
+    .pesan-kiri, .pesan-tengah, .pesan-kanan {
+        height: 4vh;
+    }
+
+    .pesan-input {
+        height: 3vh;
+    }
+
+    .emot, .input-bawah {
+        height: 3vh;
+    }
+
+    .input-bawah input {
+        font-size: 14px;
+        height: 3vh;
+    }
+
+    .atas-img p, .kanan-img h3, .kanan-img p {
+        font-size: 12px;
+    }
+
+    .chat-tengah h3 {
+        font-size: 14px;
+    }
+
+    .chat-tengah p {
+        font-size: 12px;
+    }
+
+    .chat-waktu p {
+        font-size: 10px;
+    }
+}
+
+/* Profile Modal */
+.profile-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.profile-content {
+    background: var(--modal-bg);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.profile-header {
+    padding: 16px;
+    text-align: right;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.profile-body {
+    padding: 20px;
+    text-align: center;
+}
+
+.profile-img img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 16px;
+}
+
+.profile-info h2 {
+    margin: 0 0 8px 0;
+    color: var(--text-primary);
+}
+
+.profile-status,
+.profile-bio,
+.profile-phone {
+    margin: 8px 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.profile-status {
+    font-weight: bold;
+    color: var(--primary-green);
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
