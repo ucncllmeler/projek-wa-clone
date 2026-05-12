@@ -40,39 +40,39 @@ document.addEventListener('DOMContentLoaded', function() {
     const messageInput = document.querySelector('.input-bawah input');
     const sendButton = document.querySelector('.pesan-kanan img');
     const chatHistory = document.querySelector('.chat-history');
-    const contacts = document.querySelectorAll('.kotak-chat, .kotak-chat1');
+    const contacts = Array.from(document.querySelectorAll('.kotak-chat, .kotak-chat1'));
     const contactListContainer = document.querySelector('.bungkus-chat');
     const kananImg = document.querySelector('.kanan-img');
     const isiChatUtama = document.querySelector('.isi-chat-utama');
     const searchInput = document.querySelector('.cari-input input');
+    const attachmentInput = document.getElementById('attachment-input');
 
     const autoReplies = ['iya', 'gak', 'y', 'tidak', 'gak tau', 'siap', 'apalah', 'gaje'];
-    const outgoingCount = {};
-    const replyThresholds = {};
     const replyTimers = {};
-    let disableAutoReply = false;
 
     const leftTopIcons = document.querySelectorAll('.atas-icon img');
     const topAddButton = document.querySelector('.cari-img img');
     const rightTopIcons = document.querySelectorAll('.kanan-cari img');
     const quickAddButton = document.querySelector('.pesan-kiri img');
     const emojiButton = document.querySelector('.emot');
+    const emojiMenu = document.querySelector('.emoji-menu');
+    const emojiItems = document.querySelectorAll('.emoji-item');
 
     // Profile data for each contact
     const profiles = {
         'Haikkal andifa': {
             name: 'Haikkal andifa',
             status: 'Online',
-            bio: 'Ibu yang sabar dan suka bantu belajar.',
+            bio: 'Teman.',
             phone: '+62 812-3456-7890',
             img: 'img/kanggalon.jpeg'
         },
         'Cello elo': {
             name: 'Cello elo',
             status: 'Terakhir online 5 menit yang lalu',
-            bio: 'Ayah yang selalu siap memberi saran.',
+            bio: 'Teman poke.',
             phone: '+62 811-2345-6789',
-            img: 'img/kangwifi.jpg'
+            img: 'img/1.png'
         },
         'Sepupu Roni': {
             name: 'Sepupu Roni',
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    function showProfile(contactName) {
+    function showProfile(contactName, profileImgSrc) {
         const profile = profiles[contactName];
         if (!profile) return;
 
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const profileBio = modal.querySelector('.profile-bio');
         const profilePhone = modal.querySelector('.profile-phone');
 
-        profileImg.src = profile.img;
+        profileImg.src = profileImgSrc || profile.img;
         profileName.textContent = profile.name;
         profileStatus.textContent = profile.status;
         profileBio.textContent = profile.bio;
@@ -177,40 +177,190 @@ document.addEventListener('DOMContentLoaded', function() {
                 searchInput.focus();
                 showToast('Cari kontak...');
                 break;
-            case 'add':
-                if (activeContact) {
-                    messageInput.focus();
-                    showToast('Tambah lampiran/obrolan belum tersedia');
-                } else {
-                    showToast('Pilih kontak dulu untuk mengobrol');
-                }
-                break;
             case 'emoji':
-                messageInput.value += '😀';
-                messageInput.focus();
+                if (emojiMenu) {
+                    emojiMenu.classList.toggle('show');
+                }
                 break;
             default:
                 showToast('Fungsi belum aktif di demo ini');
         }
     }
 
-    function getRandomThreshold() {
-        return Math.floor(Math.random() * 2) + 2; // 2 sampai 3
+    function addContact() {
+        const name = prompt('Nama kontak baru:');
+        if (!name) return;
+        const contactName = name.trim();
+        if (!contactName) return;
+        if (profiles[contactName]) {
+            showToast('Kontak sudah ada');
+            return;
+        }
+
+        const status = prompt('Status kontak?', 'Online') || 'Online';
+        const bio = prompt('Bio singkat kontak?', 'Teman baru') || 'Teman baru';
+        const phone = prompt('Nomor telepon?', '+62 ') || '+62 ';
+
+        profiles[contactName] = {
+            name: contactName,
+            status: status,
+            bio: bio,
+            phone: phone,
+            img: 'img/allofem.png'
+        };
+        chatHistories[contactName] = [];
+
+        const newContact = document.createElement('div');
+        newContact.className = 'kotak-chat1';
+        newContact.innerHTML = `
+            <div class="chat-utama">
+                <div class="chat-img">
+                    <img src="img/allofem.png" alt="${contactName}">
+                </div>
+                <div class="chat-tengah">
+                    <div class="chat-text">
+                        <h3>${contactName}</h3>
+                        <p>Teman</p>
+                    </div>
+                </div>
+                <div class="chat-waktu">
+                    <p>Baru</p>
+                </div>
+            </div>
+        `;
+        contactListContainer.insertBefore(newContact, contactListContainer.firstChild);
+        contacts.unshift(newContact);
+        addContactEvents(newContact);
+        showToast('Kontak baru berhasil ditambahkan');
+    }
+
+    function addContactEvents(contact) {
+        contact.addEventListener('click', () => selectContact(contact));
+        const img = contact.querySelector('.chat-img img');
+        img.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const contactName = contact.querySelector('.chat-text h3').textContent;
+            const imgSrc = contact.querySelector('.chat-img img').src;
+            showProfile(contactName, imgSrc);
+        });
+    }
+
+    function openAttachment() {
+        if (!activeContact) {
+            showToast('Pilih kontak dulu untuk mengirim lampiran');
+            return;
+        }
+        if (attachmentInput) {
+            attachmentInput.click();
+        }
+    }
+
+    function handleAttachmentFile(file) {
+        if (!file || !activeContact) return;
+        const fileName = file.name;
+        const fileType = file.type;
+        const isImage = fileType.startsWith('image/');
+
+        insertTodayHeaderIfNeeded();
+        const messageBubble = document.createElement('div');
+        messageBubble.className = 'chat-bubble outgoing';
+
+        if (isImage) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.maxWidth = '200px';
+                img.style.borderRadius = '8px';
+                img.style.marginBottom = '6px';
+                img.style.display = 'block';
+                messageBubble.appendChild(img);
+
+                const timeStamp = document.createElement('span');
+                timeStamp.className = 'time';
+                timeStamp.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                messageBubble.appendChild(timeStamp);
+
+                chatHistory.appendChild(messageBubble);
+                if (!chatHistories[activeContact]) chatHistories[activeContact] = [];
+                chatHistories[activeContact].push({
+                    text: `[Gambar: ${fileName}]`,
+                    date: getTodayLabel(),
+                    time: timeStamp.textContent,
+                    outgoing: true
+                });
+                updateContactPreview(activeContact, `📷 ${fileName}`, timeStamp.textContent, true);
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            };
+            reader.readAsDataURL(file);
+        } else {
+            const fileIcon = document.createElement('div');
+            fileIcon.style.display = 'flex';
+            fileIcon.style.alignItems = 'center';
+            fileIcon.style.gap = '12px';
+            fileIcon.style.marginBottom = '6px';
+
+            const icon = document.createElement('div');
+            icon.style.fontSize = '32px';
+            icon.textContent = '📄';
+
+            const fileInfo = document.createElement('div');
+            fileInfo.style.display = 'flex';
+            fileInfo.style.flexDirection = 'column';
+            fileInfo.style.gap = '4px';
+
+            const link = document.createElement('a');
+            link.href = '#';
+            link.textContent = fileName;
+            link.style.color = 'var(--primary-green)';
+            link.style.textDecoration = 'none';
+            link.style.fontWeight = 'bold';
+            link.style.wordBreak = 'break-word';
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const url = URL.createObjectURL(file);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            const size = document.createElement('span');
+            size.style.fontSize = '12px';
+            size.style.color = 'var(--text-secondary)';
+            size.textContent = (file.size / 1024).toFixed(2) + ' KB';
+
+            fileInfo.appendChild(link);
+            fileInfo.appendChild(size);
+            fileIcon.appendChild(icon);
+            fileIcon.appendChild(fileInfo);
+            messageBubble.appendChild(fileIcon);
+
+            const timeStamp = document.createElement('span');
+            timeStamp.className = 'time';
+            timeStamp.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            messageBubble.appendChild(timeStamp);
+
+            chatHistory.appendChild(messageBubble);
+            if (!chatHistories[activeContact]) chatHistories[activeContact] = [];
+            chatHistories[activeContact].push({
+                text: `[File: ${fileName}]`,
+                date: getTodayLabel(),
+                time: timeStamp.textContent,
+                outgoing: true
+            });
+            updateContactPreview(activeContact, `📎 ${fileName}`, timeStamp.textContent, true);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
     }
 
     function initContactReplyState(contactName) {
-        const history = chatHistories[contactName] || [];
-        let count = 0;
-        for (let i = history.length - 1; i >= 0; i--) {
-            if (history[i].outgoing) count += 1;
-            else break;
-        }
-        outgoingCount[contactName] = count;
-        if (!replyThresholds[contactName]) {
-            replyThresholds[contactName] = getRandomThreshold();
-        }
-        if (!disableAutoReply && outgoingCount[contactName] >= replyThresholds[contactName]) {
-            triggerAutoReply(contactName);
+        if (replyTimers[contactName]) {
+            clearTimeout(replyTimers[contactName]);
+            delete replyTimers[contactName];
+            const existingTyping = chatHistory.querySelector('.chat-bubble.typing');
+            if (existingTyping) existingTyping.remove();
         }
     }
 
@@ -240,48 +390,42 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function triggerAutoReply(contactName) {
-        if (disableAutoReply) return;
         if (replyTimers[contactName]) return;
         const typingBubble = createTypingBubble();
         chatHistory.appendChild(typingBubble);
         chatHistory.scrollTop = chatHistory.scrollHeight;
 
-        const delay = 1200 + Math.random() * 1000;
+        const delay = 2000;
         replyTimers[contactName] = setTimeout(() => {
             typingBubble.remove();
             insertTodayHeaderIfNeeded();
-            const replyCount = Math.floor(Math.random() * 2) + 1;
             const timeStamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
             if (!chatHistories[contactName]) chatHistories[contactName] = [];
 
-            for (let i = 0; i < replyCount; i++) {
-                const replyText = getRandomReply();
-                const replyBubble = document.createElement('div');
-                replyBubble.className = 'chat-bubble';
+            const replyText = getRandomReply();
+            const replyBubble = document.createElement('div');
+            replyBubble.className = 'chat-bubble';
 
-                const messageText = document.createElement('span');
-                messageText.textContent = replyText;
-                const timeBubble = document.createElement('span');
-                timeBubble.className = 'time';
-                timeBubble.textContent = timeStamp;
+            const messageText = document.createElement('span');
+            messageText.textContent = replyText;
+            const timeBubble = document.createElement('span');
+            timeBubble.className = 'time';
+            timeBubble.textContent = timeStamp;
 
-                replyBubble.appendChild(messageText);
-                replyBubble.appendChild(timeBubble);
-                chatHistory.appendChild(replyBubble);
+            replyBubble.appendChild(messageText);
+            replyBubble.appendChild(timeBubble);
+            chatHistory.appendChild(replyBubble);
 
-                chatHistories[contactName].push({
-                    text: replyText,
-                    date: getTodayLabel(),
-                    time: timeStamp,
-                    outgoing: false
-                });
-                updateContactPreview(contactName, replyText, timeStamp, false);
-            }
+            chatHistories[contactName].push({
+                text: replyText,
+                date: getTodayLabel(),
+                time: timeStamp,
+                outgoing: false
+            });
+            updateContactPreview(contactName, replyText, timeStamp, false);
 
             chatHistory.scrollTop = chatHistory.scrollHeight;
-            outgoingCount[contactName] = 0;
-            replyThresholds[contactName] = getRandomThreshold();
             delete replyTimers[contactName];
         }, delay);
     }
@@ -303,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function() {
         ],
         'Cello elo': [
             { text: 'Bro, malem ini main ML yuk, kapan lu free?', date: '2 hari yang lalu', time: '20:00', outgoing: false },
-            { text: 'Woi, boleh dong. Loko anjir, kapan mainnya?', date: '2 hari yang lalu', time: '20:02', outgoing: true },
+            { text: 'Woi, boleh dong. Loko, kapan mainnya?', date: '2 hari yang lalu', time: '20:02', outgoing: true },
             { text: 'Besok setiap malem, apalah, biar rank naik bareng.', date: '2 hari yang lalu', time: '20:05', outgoing: false },
             { text: 'Sip bro, gue siapin hero meta, wey. Main 3-4 game terus.', date: '2 hari yang lalu', time: '20:07', outgoing: true },
             { text: 'Woi, ajakin aja semua, kita ngepush rank tiap hari.', date: 'Kemarin', time: '19:30', outgoing: false },
@@ -444,6 +588,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    function truncatePreviewText(text) {
+        const trimmed = text.trim();
+        const prefixMatch = trimmed.match(/^(✔+\s*)/);
+        const prefix = prefixMatch ? prefixMatch[1] : '';
+        const body = trimmed.slice(prefix.length);
+        if (body.length > 25) {
+            return prefix + body.slice(0, 25) + '...';
+        }
+        return prefix + body;
+    }
+
     function updateContactPreview(contactName, lastText, lastTime, outgoing) {
         contacts.forEach(contact => {
             const name = contact.querySelector('.chat-text h3').textContent;
@@ -451,7 +606,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const preview = contact.querySelector('.chat-text p');
             const timeElement = contact.querySelector('.chat-waktu p');
-            if (preview) preview.textContent = outgoing ? `✔ ${lastText}` : lastText;
+            if (preview) preview.textContent = outgoing ? `✔ ${truncatePreviewText(lastText)}` : truncatePreviewText(lastText);
             if (timeElement) timeElement.textContent = lastTime;
         });
         moveContactToTop(contactName);
@@ -496,6 +651,36 @@ document.addEventListener('DOMContentLoaded', function() {
         messageInput.focus();
     }
 
+    function applyPreviewTruncation() {
+        contacts.forEach(contact => {
+            const preview = contact.querySelector('.chat-text p');
+            if (preview) preview.textContent = truncatePreviewText(preview.textContent);
+        });
+    }
+
+    emojiItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            const emoji = e.currentTarget.textContent;
+            messageInput.value += emoji;
+            messageInput.focus();
+            if (emojiMenu) emojiMenu.classList.remove('show');
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        if (emojiMenu && emojiButton && !emojiMenu.contains(e.target) && !emojiButton.contains(e.target)) {
+            emojiMenu.classList.remove('show');
+        }
+    });
+
+    if (attachmentInput) {
+        attachmentInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            handleAttachmentFile(file);
+            e.target.value = '';
+        });
+    }
+
     // Add click event to contacts
     contacts.forEach(contact => {
         contact.addEventListener('click', () => selectContact(contact));
@@ -503,9 +688,12 @@ document.addEventListener('DOMContentLoaded', function() {
         img.addEventListener('click', (e) => {
             e.stopPropagation(); // Prevent triggering contact select
             const contactName = contact.querySelector('.chat-text h3').textContent;
-            showProfile(contactName);
+            const imgSrc = contact.querySelector('.chat-img img').src;
+            showProfile(contactName, imgSrc);
         });
     });
+
+    applyPreviewTruncation();
 
     // Close modal when clicking outside
     document.addEventListener('click', (e) => {
@@ -535,9 +723,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Icon and button click handlers
     leftTopIcons.forEach(icon => icon.addEventListener('click', () => handleIconClick('default')));
-    topAddButton.addEventListener('click', () => handleIconClick('add'));
+    topAddButton.addEventListener('click', addContact);
     rightTopIcons.forEach(icon => icon.addEventListener('click', () => handleIconClick('default')));
-    quickAddButton.addEventListener('click', () => handleIconClick('add'));
+    quickAddButton.addEventListener('click', openAttachment);
     emojiButton.addEventListener('click', () => handleIconClick('emoji'));
 
     function sendMessage() {
@@ -545,9 +733,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const message = messageInput.value.trim();
         if (message === '') return;
 
-        disableAutoReply = true;
-        Object.values(replyTimers).forEach(timer => clearTimeout(timer));
-        for (const key in replyTimers) delete replyTimers[key];
+        if (replyTimers[activeContact]) {
+            clearTimeout(replyTimers[activeContact]);
+            delete replyTimers[activeContact];
+        }
+        const existingTyping = chatHistory.querySelector('.chat-bubble.typing');
+        if (existingTyping) existingTyping.remove();
 
         // Create message bubble
         insertTodayHeaderIfNeeded();
@@ -577,13 +768,8 @@ document.addEventListener('DOMContentLoaded', function() {
             outgoing: true
         });
 
-        outgoingCount[activeContact] = (outgoingCount[activeContact] || 0) + 1;
-        if (!replyThresholds[activeContact]) replyThresholds[activeContact] = getRandomThreshold();
-        if (!disableAutoReply && outgoingCount[activeContact] >= replyThresholds[activeContact]) {
-            triggerAutoReply(activeContact);
-        }
-
         updateContactPreview(activeContact, message, timeStamp.textContent, true);
+        triggerAutoReply(activeContact);
 
         // Clear input
         messageInput.value = '';

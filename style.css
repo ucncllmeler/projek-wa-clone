@@ -268,6 +268,12 @@ body.dark-mode {
 .chat-tengah h3,p{
     color: var(--text-primary);
 }
+.chat-text p{
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
 .chat-waktu{
     width: 20%;
     height: 6vh;
@@ -389,6 +395,38 @@ body.dark-mode {
     border: 1px solid rgba(255,255,255,0.14);
     font-style: italic;
 }
+.typing-dots{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.typing-dot{
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    opacity: 0.5;
+    animation: typing-bounce 1s infinite ease-in-out;
+}
+.typing-dot:nth-child(1){
+    animation-delay: 0s;
+}
+.typing-dot:nth-child(2){
+    animation-delay: 0.15s;
+}
+.typing-dot:nth-child(3){
+    animation-delay: 0.3s;
+}
+@keyframes typing-bounce{
+    0%, 100%{
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+    50%{
+        transform: translateY(-4px);
+        opacity: 1;
+    }
+}
 .chat-bubble .time{
     display: block;
     font-size: 0.75rem;
@@ -437,6 +475,38 @@ body.dark-mode {
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+}
+.emoji-menu{
+    position: absolute;
+    bottom: 110%;
+    left: 0;
+    width: 240px;
+    padding: 10px;
+    background: var(--sidebar-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    z-index: 10;
+}
+.emoji-menu.show{
+    display: flex;
+}
+.emoji-item{
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+}
+.emoji-item:hover{
+    background: var(--input-bg);
 }
 .emot{
     width: 5%;
